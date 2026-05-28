@@ -1,0 +1,17 @@
+.DS_Store
+*.swp
+*.swo
+*~
+
+node_modules/
+dist/
+build/
+coverage/
+
+.env
+.env.*
+!.env.example
+
+*.log
+*.tmp
+*.temp
