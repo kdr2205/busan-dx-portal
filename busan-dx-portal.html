@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>부산 AI·DX 지원사업 문의 포털</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --panel: #FFFFFF;
+      --primary: #1E40AF;
+      --primary-hover: #1E3A8A;
+      --accent: #0EA5E9;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --soft-blue: #E0F2FE;
+      --soft-blue-border: #BAE6FD;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 15px;
+    }
+
+    body {
+      margin: 0;
+      font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .site-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner,
+    .main-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .header-inner {
+      padding-top: 32px;
+      padding-bottom: 32px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #0284C7;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    p {
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .description {
+      max-width: 720px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.75;
+    }
+
+    main {
+      background: var(--bg);
+    }
+
+    .main-inner {
+      padding-top: 24px;
+      padding-bottom: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-header.wrap {
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.24rem;
+      line-height: 1.3;
+    }
+
+    .memory-badge,
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      background: var(--soft-blue);
+      color: var(--primary);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .memory-badge {
+      padding: 6px 10px;
+      font-size: 0.86rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #334155;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input,
+    select {
+      height: 44px;
+      padding: 0 12px;
+    }
+
+    textarea {
+      min-height: 128px;
+      padding: 12px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 42px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 0 15px;
+      font-weight: 800;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn.secondary,
+    .btn.danger {
+      background: #FFFFFF;
+      border-color: var(--border);
+      color: #475569;
+    }
+
+    .btn.secondary:hover {
+      background: #F0F9FF;
+      border-color: #7DD3FC;
+      color: var(--primary);
+    }
+
+    .btn.danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .list-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .count {
+      margin-right: 4px;
+      color: #334155;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .status {
+      display: none;
+      margin: -2px 0 16px;
+      border: 1px solid var(--soft-blue-border);
+      border-radius: 8px;
+      background: var(--soft-blue);
+      color: var(--primary);
+      padding: 12px 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.error {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .inquiry-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .inquiry-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .card-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .category-badge {
+      padding: 5px 9px;
+      font-size: 0.84rem;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .relative-time {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .inquiry-title {
+      margin: 11px 0 4px;
+      color: #0F172A;
+      font-size: 1.12rem;
+      line-height: 1.42;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .author {
+      margin: 0;
+      color: #475569;
+      font-size: 0.95rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .content {
+      margin: 14px 0 0;
+      color: #1E293B;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding-top: 28px;
+        padding-bottom: 28px;
+      }
+
+      .section {
+        padding: 16px;
+      }
+
+      .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .list-tools {
+        width: 100%;
+      }
+
+      .count {
+        width: 100%;
+        text-align: right;
+      }
+
+      .btn {
+        flex: 1 1 142px;
+      }
+
+      .card-top {
+        grid-template-columns: 1fr;
+      }
+
+      .card-top .btn {
+        justify-self: end;
+        flex: 0 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="eyebrow">Busan AI·DX Support</p>
+      <h1>부산 AI·DX 지원사업 문의 포털</h1>
+      <p class="description">지역기업·시민 누구나 부산정보산업진흥원의 지원사업에 문의할 수 있는 창구입니다.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="main-inner">
+      <section class="section" aria-labelledby="form-heading">
+        <div class="section-header">
+          <h2 id="form-heading">문의 작성</h2>
+          <span class="memory-badge">메모리 저장</span>
+        </div>
+
+        <form id="inquiry-form" class="form-grid" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="category">카테고리</label>
+              <select id="category" name="category" required>
+                <option>AI·DX 솔루션 도입</option>
+                <option>데이터·클라우드 바우처</option>
+                <option>교육·인재양성 신청</option>
+                <option>스타트업 입주·창업</option>
+                <option>게임·콘텐츠 제작 지원</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="author">이름</label>
+              <input id="author" name="author" type="text" placeholder="홍길동" autocomplete="name" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="title">제목</label>
+            <input id="title" name="title" type="text" placeholder="문의 제목을 입력하세요" required>
+          </div>
+
+          <div class="field">
+            <label for="content">내용</label>
+            <textarea id="content" name="content" rows="5" placeholder="지원사업 관련 문의 내용을 입력하세요" required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn primary" type="submit">등록하기</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="section" aria-labelledby="list-heading">
+        <div class="section-header wrap">
+          <h2 id="list-heading">문의 목록</h2>
+          <div class="list-tools">
+            <span id="count" class="count">총 0건</span>
+            <button id="import-button" class="btn secondary" type="button">엑셀 가져오기</button>
+            <button id="export-button" class="btn primary" type="button">엑셀 내보내기</button>
+            <input id="excel-input" class="file-input" type="file" accept=".xlsx,.xls">
+          </div>
+        </div>
+
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="inquiry-list" class="inquiry-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const CATEGORIES = [
+      "AI·DX 솔루션 도입",
+      "데이터·클라우드 바우처",
+      "교육·인재양성 신청",
+      "스타트업 입주·창업",
+      "게임·콘텐츠 제작 지원"
+    ];
+
+    const DEFAULT_CATEGORY = CATEGORIES[0];
+    const form = document.querySelector("#inquiry-form");
+    const categoryInput = document.querySelector("#category");
+    const authorInput = document.querySelector("#author");
+    const titleInput = document.querySelector("#title");
+    const contentInput = document.querySelector("#content");
+    const listEl = document.querySelector("#inquiry-list");
+    const countEl = document.querySelector("#count");
+    const statusEl = document.querySelector("#status");
+    const importButton = document.querySelector("#import-button");
+    const exportButton = document.querySelector("#export-button");
+    const fileInput = document.querySelector("#excel-input");
+
+    let inquiries = createInitialInquiries();
+
+    function createInitialInquiries() {
+      const now = Date.now();
+      return [
+        {
+          category: "AI·DX 솔루션 도입",
+          title: "AI 솔루션 실증 비용 지원 가능한가요?",
+          author: "김하윤",
+          content: "부산 소재 제조기업입니다. AI 품질검사 솔루션을 현장에 실증하려고 하는데 비용 지원 범위와 신청 요건을 알고 싶습니다.",
+          createdAt: new Date(now)
+        },
+        {
+          category: "데이터·클라우드 바우처",
+          title: "데이터 바우처 신청 기간이 언제인가요?",
+          author: "박민준",
+          content: "올해 데이터 구매와 클라우드 전환을 함께 검토 중입니다. 바우처 신청 기간과 준비 서류를 안내 부탁드립니다.",
+          createdAt: new Date(now - 3 * 60 * 1000)
+        },
+        {
+          category: "스타트업 입주·창업",
+          title: "센텀 스타트업 입주 자격 문의",
+          author: "이서연",
+          content: "예비창업팀도 센텀 입주 지원을 신청할 수 있는지 궁금합니다. 평가 기준과 입주 가능 기간도 확인하고 싶습니다.",
+          createdAt: new Date(now - 12 * 60 * 1000)
+        },
+        {
+          category: "게임·콘텐츠 제작 지원",
+          title: "Bu:Star 게임 제작비 신청 절차",
+          author: "정도윤",
+          content: "모바일 게임 프로토타입을 개발 중인 팀입니다. Bu:Star 제작비 지원의 단계별 신청 절차와 발표 평가 방식을 알고 싶습니다.",
+          createdAt: new Date(now - 28 * 60 * 1000)
+        },
+        {
+          category: "교육·인재양성 신청",
+          title: "AI 활용 교육과정 일정 안내 부탁드립니다",
+          author: "최지우",
+          content: "재직자 대상 AI 활용 교육과정이 있다면 개강 일정, 교육 장소, 수강 신청 방법을 안내 부탁드립니다.",
+          createdAt: new Date(now - 46 * 60 * 1000)
+        }
+      ].map(withId);
+    }
+
+    function withId(inquiry) {
+      return {
+        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+        ...inquiry
+      };
+    }
+
+    function sortInquiries() {
+      inquiries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+
+    function render() {
+      sortInquiries();
+      countEl.textContent = `총 ${inquiries.length}건`;
+      listEl.replaceChildren(...inquiries.map(createInquiryCard));
+    }
+
+    function createInquiryCard(inquiry) {
+      const card = document.createElement("article");
+      card.className = "inquiry-card";
+
+      const top = document.createElement("div");
+      top.className = "card-top";
+
+      const info = document.createElement("div");
+      info.className = "card-info";
+
+      const meta = document.createElement("div");
+      meta.className = "meta-row";
+
+      const badge = document.createElement("span");
+      badge.className = "category-badge";
+      badge.textContent = inquiry.category || DEFAULT_CATEGORY;
+
+      const time = document.createElement("span");
+      time.className = "relative-time";
+      time.textContent = getRelativeTime(inquiry.createdAt);
+
+      meta.append(badge, time);
+
+      const title = document.createElement("h3");
+      title.className = "inquiry-title";
+      title.textContent = inquiry.title;
+
+      const author = document.createElement("p");
+      author.className = "author";
+      author.textContent = `작성자 ${inquiry.author}`;
+
+      info.append(meta, title, author);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "btn danger";
+      deleteButton.type = "button";
+      deleteButton.textContent = "삭제";
+      deleteButton.addEventListener("click", () => {
+        inquiries = inquiries.filter((item) => item.id !== inquiry.id);
+        render();
+      });
+
+      top.append(info, deleteButton);
+
+      const content = document.createElement("p");
+      content.className = "content";
+      content.textContent = inquiry.content;
+
+      card.append(top, content);
+      return card;
+    }
+
+    function getRelativeTime(value) {
+      const created = new Date(value).getTime();
+      const diffMs = Math.max(0, Date.now() - created);
+      const minutes = Math.floor(diffMs / 60000);
+      if (minutes < 1) return "방금";
+      if (minutes < 60) return `${minutes}분 전`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}시간 전`;
+      return `${Math.floor(hours / 24)}일 전`;
+    }
+
+    function setStatus(message, type = "info") {
+      statusEl.textContent = message;
+      statusEl.className = `status show${type === "error" ? " error" : ""}`;
+    }
+
+    function clearStatus() {
+      statusEl.textContent = "";
+      statusEl.className = "status";
+    }
+
+    function requireXlsx() {
+      if (!window.XLSX) {
+        setStatus("엑셀 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const category = categoryInput.value;
+      const author = authorInput.value.trim();
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+
+      if (!category || !author || !title || !content) {
+        form.reportValidity();
+        return;
+      }
+
+      inquiries.unshift(withId({
+        category,
+        author,
+        title,
+        content,
+        createdAt: new Date()
+      }));
+
+      form.reset();
+      categoryInput.value = DEFAULT_CATEGORY;
+      clearStatus();
+      render();
+      titleInput.focus();
+    });
+
+    exportButton.addEventListener("click", () => {
+      if (!requireXlsx()) return;
+
+      sortInquiries();
+      const rows = inquiries.map((item) => ({
+        "카테고리": item.category,
+        "제목": item.title,
+        "작성자": item.author,
+        "내용": item.content,
+        "작성일": new Date(item.createdAt)
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(rows, {
+        header: ["카테고리", "제목", "작성자", "내용", "작성일"]
+      });
+      worksheet["!cols"] = [
+        { wch: 22 },
+        { wch: 34 },
+        { wch: 14 },
+        { wch: 70 },
+        { wch: 20 }
+      ];
+
+      for (const address of Object.keys(worksheet)) {
+        if (address[0] === "!") continue;
+        const cell = worksheet[address];
+        if (cell.v instanceof Date) {
+          cell.t = "d";
+          cell.z = "yyyy-mm-dd hh:mm";
+        }
+      }
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "문의 목록");
+      XLSX.writeFile(workbook, `busan-dx-inquiries-${formatDateForFile(new Date())}.xlsx`, {
+        cellDates: true
+      });
+      setStatus(`문의 ${inquiries.length}건을 엑셀 파일로 내보냈습니다.`);
+    });
+
+    importButton.addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async () => {
+      if (!requireXlsx()) {
+        fileInput.value = "";
+        return;
+      }
+
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        const imported = rows.map(normalizeImportedRow).filter(Boolean);
+
+        if (imported.length === 0) {
+          setStatus("가져올 수 있는 문의가 없습니다. 제목, 작성자, 내용 열이 있는지 확인해 주세요.", "error");
+          return;
+        }
+
+        inquiries = [...imported, ...inquiries];
+        render();
+        setStatus(`엑셀에서 문의 ${imported.length}건을 가져와 현재 목록에 추가했습니다.`);
+      } catch (error) {
+        setStatus("엑셀 파일을 읽는 중 문제가 발생했습니다. 파일 형식을 확인해 주세요.", "error");
+      } finally {
+        fileInput.value = "";
+      }
+    });
+
+    function normalizeImportedRow(row) {
+      const title = String(readByKeys(row, ["제목", "title"]) ?? "").trim();
+      const author = String(readByKeys(row, ["작성자", "이름", "author", "name"]) ?? "").trim();
+      const content = String(readByKeys(row, ["내용", "content"]) ?? "").trim();
+      if (!title || !author || !content) return null;
+
+      const rawCategory = String(readByKeys(row, ["카테고리", "category"]) ?? "").trim();
+      const rawDate = readByKeys(row, ["작성일", "createdAt", "CreatedAt", "date", "Date"]);
+
+      return withId({
+        category: rawCategory || DEFAULT_CATEGORY,
+        title,
+        author,
+        content,
+        createdAt: parseImportedDate(rawDate)
+      });
+    }
+
+    function readByKeys(row, keys) {
+      for (const key of keys) {
+        if (Object.prototype.hasOwnProperty.call(row, key)) return row[key];
+      }
+      return "";
+    }
+
+    function parseImportedDate(value) {
+      if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+
+      if (typeof value === "number" && Number.isFinite(value)) {
+        const parsed = XLSX.SSF.parse_date_code(value);
+        if (parsed) return new Date(parsed.y, parsed.m - 1, parsed.d, parsed.H, parsed.M, parsed.S);
+      }
+
+      const text = String(value ?? "").trim();
+      if (!text) return new Date();
+
+      const dotted = text.match(/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{1,2})?:?(\d{1,2})?/);
+      if (dotted) {
+        return buildDate(dotted[1], dotted[2], dotted[3], dotted[4], dotted[5]);
+      }
+
+      const dashed = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):?(\d{1,2})?)?/);
+      if (dashed) {
+        return buildDate(dashed[1], dashed[2], dashed[3], dashed[4], dashed[5]);
+      }
+
+      const fallback = new Date(text);
+      return Number.isNaN(fallback.getTime()) ? new Date() : fallback;
+    }
+
+    function buildDate(year, month, day, hour = 0, minute = 0) {
+      const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour || 0), Number(minute || 0));
+      return Number.isNaN(date.getTime()) ? new Date() : date;
+    }
+
+    function formatDateForFile(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    render();
+    setInterval(render, 30000);
+  </script>
+</body>
+</html>
